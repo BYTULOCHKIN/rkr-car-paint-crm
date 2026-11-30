@@ -51,7 +51,7 @@ test('cards show availability only for quantity accounting and open the selected
   expect(within(amount).queryByText('Немає залишку')).toBeNull();
   expect(within(amount).getByText('За сумою')).toBeDefined();
   expect(screen.getAllByRole('img', { name: 'Зображення відсутнє' })).toHaveLength(3);
-  await userEvent.setup().click(screen.getByRole('button', { name: 'Деталі позиції Фарба' }));
+  await userEvent.setup().click(screen.getByRole('button', { name: 'Фарба' }));
   expect(onDetails).toHaveBeenCalledWith(base);
 });
 

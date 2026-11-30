@@ -40,6 +40,7 @@ import type { StockItem, StockMovement } from '../api/types';
 import { stockItemValues } from '../lib/item-display';
 import { useInventoryLayout } from '../lib/use-inventory-layout';
 import { StockItemCards } from './stock-item-cards';
+import { StockItemName } from './stock-item-name';
 import { StockItemSummary } from './stock-item-summary';
 import { StockItemAvailability } from './stock-item-availability';
 import { StockTagBadge } from './tag-badge';
@@ -265,7 +266,11 @@ export function InventoryView({ userId, orgId }: { userId: string; orgId: string
                     return (
                       <TableRow key={item.id}>
                         <TableCell>
-                          <OverflowText text={item.name} className='max-w-xs font-medium' />
+                          <StockItemName
+                            name={item.name}
+                            onOpen={() => setEditor({ kind: 'details', item })}
+                            className='max-w-xs truncate'
+                          />
                           {item.notes && (
                             <OverflowText
                               text={item.notes}

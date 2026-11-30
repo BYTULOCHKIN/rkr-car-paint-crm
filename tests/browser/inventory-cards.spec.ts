@@ -6,6 +6,14 @@ test('cards share search results, remember the layout and lazily load item detai
 }) => {
   await page.goto('/dashboard/inventory');
   await expect(page.getByRole('table')).toBeVisible();
+  await page.getByRole('button', { name: 'Лак (старий залишок)', exact: true }).focus();
+  await page.keyboard.press('Enter');
+  const details = page.getByRole('dialog', { name: 'Деталі складської позиції' });
+  await expect(
+    details.getByRole('heading', { name: 'Лак (старий залишок)', exact: true })
+  ).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(details).toBeHidden();
   const search = page.getByRole('textbox', { name: 'Пошук складських позицій' });
   await search.fill('Фарба');
   await expect(page.getByRole('row')).toHaveCount(2);
@@ -21,7 +29,7 @@ test('cards share search results, remember the layout and lazily load item detai
   const history = page.waitForResponse((response) =>
     response.url().includes('/api/inventory/movements?')
   );
-  await list.getByRole('button', { name: 'Деталі позиції Фарба', exact: true }).click();
+  await list.getByRole('button', { name: 'Фарба', exact: true }).click();
   await history;
   const dialog = page.getByRole('dialog', { name: 'Деталі складської позиції' });
   await expect(dialog.getByRole('heading', { name: 'Фарба', exact: true })).toBeVisible();

@@ -16,6 +16,7 @@ import type { StockItem } from '../api/types';
 import { StockItemAvailability } from './stock-item-availability';
 import { StockItemTags } from './stock-item-tags';
 import { StockItemSummary } from './stock-item-summary';
+import { StockItemName } from './stock-item-name';
 
 interface StockItemCardsProps {
   items: StockItem[];
@@ -49,7 +50,13 @@ export function StockItemCards({ items, actions, onDetails }: StockItemCardsProp
             </div>
             <CardHeader>
               <CardTitle>
-                <h3 className='break-words [overflow-wrap:anywhere]'>{item.name}</h3>
+                <h3>
+                  <StockItemName
+                    name={item.name}
+                    onOpen={() => onDetails(item)}
+                    className='break-words [overflow-wrap:anywhere]'
+                  />
+                </h3>
               </CardTitle>
               <CardAction>{actions(item)}</CardAction>
               <CardDescription>
