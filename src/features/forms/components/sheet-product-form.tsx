@@ -12,7 +12,7 @@ import {
   SheetHeader,
   SheetTitle,
   SheetTrigger
-} from '@/components/ui/sheet';
+} from '@/components/responsive-sheet';
 import { Icons } from '@/components/icons';
 import { useState } from 'react';
 

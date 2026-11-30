@@ -640,27 +640,26 @@
   }
 }
 
-/* Base UI dialogs retain their DOM through enter/exit and move back for child dialogs. */
+/* Shared Base UI overlays: dialog/side panel on desktop, bottom drawer below 768px. */
 [data-crm-dialog-backdrop] {
-  opacity: 1;
+  opacity: calc(1 - var(--drawer-swipe-progress, 0));
   transition: opacity 180ms ease-out;
 
   &[data-starting-style],
   &[data-ending-style] {
     opacity: 0;
   }
+
+  &[data-swiping] {
+    transition-duration: 0ms;
+  }
+}
+
+[data-crm-drawer-handle] {
+  display: none;
 }
 
 [data-crm-dialog] {
-  --crm-dialog-offset: calc(1.25rem * var(--nested-dialogs, 0));
-  opacity: 1;
-  translate: -50% calc(-50% + var(--crm-dialog-offset));
-  scale: calc(1 - 0.1 * var(--nested-dialogs, 0));
-  transition:
-    translate 220ms cubic-bezier(0.16, 1, 0.3, 1),
-    scale 220ms cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 180ms ease-out;
-
   &::after {
     content: '';
     position: absolute;
@@ -672,58 +671,168 @@
     transition: opacity 180ms ease-out;
   }
 
-  &[data-nested-dialog-open]::after {
+  &[data-nested-drawer-open]::after {
     opacity: 1;
-  }
-
-  &[data-starting-style],
-  &[data-ending-style] {
-    opacity: 0;
-    translate: -50% calc(-50% + 0.5rem + var(--crm-dialog-offset));
-    scale: 0.96;
-  }
-
-  &[data-ending-style] {
-    pointer-events: none;
-    transition-duration: 160ms;
   }
 }
 
-@media (width < 640px) {
-  [data-crm-dialog][data-mobile-sheet] {
-    top: auto;
-    bottom: 0;
-    max-width: 100%;
-    border-bottom-left-radius: 0;
-    border-bottom-right-radius: 0;
-    transform-origin: bottom;
-    translate: -50% var(--crm-dialog-offset);
+@media (width >= 768px) {
+  [data-crm-dialog] {
+    --crm-dialog-offset: calc(1.25rem * var(--nested-drawers, 0));
+    opacity: 1;
+    translate: -50% calc(-50% + var(--crm-dialog-offset));
+    scale: calc(1 - 0.1 * var(--nested-drawers, 0));
+    transition:
+      translate 220ms cubic-bezier(0.16, 1, 0.3, 1),
+      scale 220ms cubic-bezier(0.16, 1, 0.3, 1),
+      opacity 180ms ease-out;
 
     &[data-starting-style],
     &[data-ending-style] {
-      translate: -50% calc(100% + 1rem);
-      scale: 1;
+      opacity: 0;
+      translate: -50% calc(-50% + 0.5rem + var(--crm-dialog-offset));
+      scale: 0.96;
+    }
+
+    &[data-ending-style] {
+      pointer-events: none;
+      transition-duration: 160ms;
     }
   }
 }
 
+@media (width < 768px) {
+  [data-crm-drawer-viewport] {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: var(--drawer-keyboard-inset, 0px);
+  }
+
+  [data-crm-responsive-overlay] {
+    --crm-drawer-rest-transform: translateY(
+        calc(var(--drawer-swipe-movement-y, 0px) - 0.75rem * var(--nested-drawers, 0))
+      )
+      scale(calc(1 - 0.04 * var(--nested-drawers, 0)));
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    inset: auto;
+    width: 100%;
+    max-width: 100%;
+    max-height: calc(
+      100dvh - max(1rem, env(safe-area-inset-top, 0px)) - var(--drawer-keyboard-inset, 0px)
+    );
+    padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    border-top-left-radius: calc(var(--radius) + 4px);
+    border-top-right-radius: calc(var(--radius) + 4px);
+    transform-origin: bottom;
+    translate: none;
+    scale: 1;
+    transform: var(--crm-drawer-rest-transform);
+    overflow: hidden;
+    overscroll-behavior: contain;
+    touch-action: auto;
+    transition:
+      transform 300ms cubic-bezier(0.32, 0.72, 0, 1),
+      opacity 180ms ease-out;
+
+    &[data-nested-drawer-open] {
+      height: var(--drawer-frontmost-height);
+      overflow: hidden;
+    }
+
+    &[data-starting-style],
+    &[data-ending-style] {
+      opacity: 1;
+      translate: none;
+      scale: 1;
+      transform: translateY(calc(100% + 2px));
+    }
+
+    &[data-swiping],
+    &[data-nested-drawer-swiping] {
+      transition-duration: 0ms;
+    }
+
+    &[data-ending-style] {
+      pointer-events: none;
+      transition-duration: calc(var(--drawer-swipe-strength, 1) * 300ms);
+    }
+  }
+
+  /* Initially open, conditionally mounted roots have no starting-style data attribute. */
+  @starting-style {
+    [data-crm-responsive-overlay] {
+      transform: translateY(calc(100% + 2px));
+    }
+  }
+
+  [data-crm-drawer-scroll-content] {
+    display: flex;
+    min-height: 0;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+    gap: inherit;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  [data-crm-drawer-scroll-content]
+    :is([data-slot='dialog-footer'], [data-slot='alert-dialog-footer']) {
+    margin-inline: 0;
+    margin-bottom: 0;
+  }
+
+  [data-crm-drawer-handle] {
+    display: block;
+    flex-shrink: 0;
+    width: 3rem;
+    height: 0.25rem;
+    margin: 0.5rem auto 0;
+    border-radius: var(--radius);
+    background: var(--muted-foreground);
+    opacity: 0.35;
+  }
+
+  [data-crm-alert-dialog] > [data-crm-drawer-handle] {
+    display: none;
+  }
+}
+
+@supports (-webkit-touch-callout: none) {
+  body {
+    position: relative;
+  }
+  [data-crm-dialog-backdrop] {
+    position: absolute;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  [data-crm-dialog],
-  [data-crm-dialog]::after,
+  [data-crm-responsive-overlay],
+  [data-crm-responsive-overlay]::after,
   [data-crm-dialog-backdrop] {
     transition: none;
   }
 
-  [data-crm-dialog][data-starting-style],
-  [data-crm-dialog][data-ending-style] {
-    translate: -50% calc(-50% + var(--crm-dialog-offset));
-    scale: calc(1 - 0.1 * var(--nested-dialogs, 0));
+  @media (width >= 768px) {
+    [data-crm-dialog][data-starting-style],
+    [data-crm-dialog][data-ending-style] {
+      translate: -50% calc(-50% + var(--crm-dialog-offset));
+      scale: calc(1 - 0.1 * var(--nested-drawers, 0));
+    }
   }
 
-  @media (width < 640px) {
-    [data-crm-dialog][data-mobile-sheet][data-starting-style],
-    [data-crm-dialog][data-mobile-sheet][data-ending-style] {
-      translate: -50% var(--crm-dialog-offset);
+  @media (width < 768px) {
+    [data-crm-responsive-overlay][data-starting-style],
+    [data-crm-responsive-overlay][data-ending-style] {
+      translate: none;
+      scale: 1;
+      transform: var(--crm-drawer-rest-transform);
     }
   }
 }

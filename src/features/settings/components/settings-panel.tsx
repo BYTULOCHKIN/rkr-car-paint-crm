@@ -29,7 +29,7 @@ import {
   SheetHeader,
   SheetTitle,
   SheetTrigger
-} from '@/components/ui/sheet';
+} from '@/components/responsive-sheet';
 import { ThemeSelector } from '@/components/themes/theme-selector';
 import { useThemeConfig } from '@/components/themes/active-theme';
 import { DEFAULT_THEME } from '@/components/themes/theme.config';

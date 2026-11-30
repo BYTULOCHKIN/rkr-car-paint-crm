@@ -28,6 +28,7 @@ import { ActiveThemeProvider } from '@/components/themes/active-theme';
 import ThemeProvider from '@/components/themes/theme-provider';
 import { DEFAULT_THEME, THEMES } from '@/components/themes/theme.config';
 import { KBarProvider } from 'kbar';
+import { SearchDialog } from '@/components/kbar/search-dialog';
 
 function ProfiledBoard() {
   return (
@@ -90,7 +91,21 @@ createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={queryClient}>
     <NuqsAdapter>
       <TooltipProvider>
-        <KBarProvider actions={[]}>
+        <KBarProvider
+          actions={[
+            {
+              id: 'inventory',
+              name: 'Склад',
+              perform: () => location.assign('/dashboard/inventory')
+            },
+            {
+              id: 'orders',
+              name: 'Замовлення',
+              perform: () => location.assign('/dashboard/orders')
+            }
+          ]}
+        >
+          <SearchDialog />
           <ThemeProvider
             attribute='class'
             forcedTheme={

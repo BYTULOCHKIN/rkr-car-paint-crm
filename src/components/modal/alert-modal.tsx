@@ -1,6 +1,6 @@
 'use client';
 import { Button } from '@/components/ui/button';
-import { Modal } from '@/components/ui/modal';
+import { Modal } from './modal';
 import { LoadingButton } from '@/components/ui/loading-button';
 
 interface AlertModalProps {

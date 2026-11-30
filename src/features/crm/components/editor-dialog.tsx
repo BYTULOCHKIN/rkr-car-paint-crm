@@ -288,6 +288,7 @@ function CrmEditorDialogContent({
       >
         <DialogContent
           showCloseButton={false}
+          contentLayout='fixed'
           className={cn(
             'flex max-h-[90dvh] min-w-0 flex-col gap-0 overflow-hidden p-0',
             editor.type === 'history'

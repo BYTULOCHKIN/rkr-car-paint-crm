@@ -12,7 +12,7 @@ import {
   SheetFooter,
   SheetHeader,
   SheetTitle
-} from '@/components/ui/sheet';
+} from '@/components/responsive-sheet';
 import { Icons } from '@/components/icons';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { userMutations, userQueries } from '../api/queries';

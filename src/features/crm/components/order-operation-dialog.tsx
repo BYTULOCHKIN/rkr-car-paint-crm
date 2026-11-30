@@ -46,7 +46,7 @@ export function OrderOperationDialog({
     >
       <DialogContent
         showCloseButton={false}
-        mobileSheet
+        contentLayout='fixed'
         className='flex max-h-[90dvh] w-full flex-col gap-0 overflow-hidden p-0 sm:max-w-lg'
       >
         <DialogHeader className='shrink-0 border-b p-5 pr-12'>

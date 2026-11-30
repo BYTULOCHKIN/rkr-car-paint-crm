@@ -22,8 +22,8 @@ test('nested dialog moves the parent back, uses one backdrop and retains DOM for
   await add.click();
   const child = page.getByRole('dialog', { name: 'Нове списання', exact: true });
   await expect(child).toBeVisible();
-  await expect(order).toHaveAttribute('data-nested-dialog-open', '');
-  await expect(order).toHaveCSS('scale', '0.9');
+  await expect(order).toHaveAttribute('data-nested-drawer-open', '');
+  await expect(order).toHaveCSS('scale', page.viewportSize()!.width < 768 ? '1' : '0.9');
   await expect(page.locator('[data-crm-dialog-backdrop]')).toHaveCount(1);
   const modalBounds = await child.boundingBox();
   expect(modalBounds!.x).toBeGreaterThanOrEqual(0);
